@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Logo from "./Logo";
 
@@ -224,10 +225,10 @@ export default function Directory({ projects, initialTextWidth, children }) {
   return (
     <main className="home">
       <header className="top">
-        <a className="brand" href="/">
+        <Link className="brand" href="/">
           <Logo size={44} />
           Flemme de Host
-        </a>
+        </Link>
         <form className="search" role="search" onSubmit={openFirst}>
           <SearchIcon />
           <label htmlFor="project-search" className="sr-only">
