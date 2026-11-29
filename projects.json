@@ -43,7 +43,14 @@
   },
   {
     "name": "ViviDLE",
-    "url": "https://vivi-dle.vercel.app",
-    "desc": "Devinez le personnage du jour (Naruto, One Piece)"
+    "url": "https://vivi-dle.vercel.app/naruto",
+    "logo": "/logos/vividle-naruto.png",
+    "desc": "Devinez le personnage du jour (Naruto)"
+  },
+  {
+    "name": "ViviDLE",
+    "url": "https://vivi-dle.vercel.app/onepiece",
+    "logo": "/logos/vividle-onepiece.png",
+    "desc": "Devinez le personnage du jour (One Piece)"
   }
 ]
