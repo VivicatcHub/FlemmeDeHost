@@ -40,5 +40,10 @@
     "name": "HOD Ads",
     "url": "https://hod-ads.vercel.app/",
     "desc": "Créons des affiches pour Heaven of Dice"
+  },
+  {
+    "name": "ViviDLE",
+    "url": "https://vivi-dle.vercel.app",
+    "desc": "Devinez le personnage du jour (Naruto, One Piece)"
   }
 ]
