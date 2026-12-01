@@ -60,7 +60,13 @@ const MAX_TEXT_WIDTH = 320; // keep in sync with Directory.jsx
 
 function estimateTextWidth(projects) {
   let width = 0;
-  for (const p of projects) {
+  // Folders show their own card, and their children appear in search
+  // results as "Folder · Child", so both shapes need to fit.
+  const all = projects.flatMap((p) => [
+    p,
+    ...(p.children ?? []).map((c) => ({ ...c, name: `${p.name} · ${c.name}` })),
+  ]);
+  for (const p of all) {
     width = Math.max(width, p.name.length * NAME_PX_PER_CHAR + NAME_ARROW_ROOM);
     if (p.desc) {
       width = Math.max(width, Math.ceil(p.desc.length / 2) * DESC_PX_PER_CHAR);
@@ -74,15 +80,34 @@ function host(url) {
   return (u.hostname.replace(/^www\./, "") + u.pathname).replace(/\/$/, "");
 }
 
-export default function Home() {
-  const items = projects.map((project) => ({
+function toItem(project) {
+  return {
     name: project.name,
     url: project.url,
     desc: project.desc ?? "",
     host: host(project.url),
     initials: initials(project.name),
     logo: findLogo(project),
-  }));
+  };
+}
+
+function toFolder(project) {
+  return {
+    folder: true,
+    id: `folder:${slugify(project.name)}`,
+    name: project.name,
+    desc: project.desc ?? "",
+    initials: initials(project.name),
+    children: project.children.map(toItem),
+  };
+}
+
+export default function Home() {
+  const items = projects.map((p) => (p.children ? toFolder(p) : toItem(p)));
+  const total = items.reduce(
+    (n, item) => n + (item.folder ? item.children.length : 1),
+    0,
+  );
 
   return (
     <Directory projects={items} initialTextWidth={estimateTextWidth(projects)}>
@@ -91,7 +116,7 @@ export default function Home() {
           Mes projets perso, hébergés <span>quelque part</span>.
         </h1>
         <p className="count">
-          {items.length} {items.length > 1 ? "projets" : "projet"} en ligne
+          {total} {total > 1 ? "projets" : "projet"} en ligne
         </p>
       </section>
     </Directory>

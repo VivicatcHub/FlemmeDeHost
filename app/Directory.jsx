@@ -60,6 +60,35 @@ function ArrowIcon() {
   );
 }
 
+function ChevronIcon() {
+  return (
+    <svg
+      className="arrow"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+// A folder's children are listed on their own while searching, labelled
+// with the folder name so "ViviDLE · Naruto" still reads on its own.
+function flatten(projects) {
+  return projects.flatMap((p) =>
+    p.folder
+      ? p.children.map((c) => ({ ...c, name: `${p.name} · ${c.name}` }))
+      : [p],
+  );
+}
+
 // A single very long name or description must not force every card wide.
 const MAX_TEXT_WIDTH = 320;
 
@@ -137,13 +166,16 @@ export default function Directory({ projects, initialTextWidth, children }) {
   const [textWidth, setTextWidth] = useState(null);
   const [launching, setLaunching] = useState(null);
   const [brokenLogos, setBrokenLogos] = useState(() => new Set());
+  const [openId, setOpenId] = useState(null);
   const measureRef = useRef(null);
   const searchRef = useRef(null);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     const onKey = (e) => {
       const slash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey;
       const cmdK = e.key === "k" && (e.ctrlKey || e.metaKey);
+      if (dialogRef.current?.open) return;
       if ((slash && !isTyping(e.target)) || cmdK) {
         e.preventDefault();
         searchRef.current?.focus();
@@ -177,12 +209,24 @@ export default function Directory({ projects, initialTextWidth, children }) {
     };
   }, [projects]);
 
-  const indexes = useMemo(() => projects.map(searchIndex), [projects]);
+  const leaves = useMemo(() => flatten(projects), [projects]);
+  const indexes = useMemo(() => leaves.map(searchIndex), [leaves]);
   const terms = words(query);
   const searching = terms.length > 0;
   const shown = searching
-    ? projects.filter((_, i) => matches(indexes[i], terms))
+    ? leaves.filter((_, i) => matches(indexes[i], terms))
     : projects;
+
+  const openFolder = projects.find((p) => p.id === openId);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!openFolder || !dialog || dialog.open) return;
+    dialog.showModal();
+    dialog.querySelector(".card")?.focus();
+  }, [openFolder]);
+
+  const closeFolder = () => dialogRef.current?.close();
 
   const clearSearch = () => {
     setQuery("");
@@ -197,7 +241,9 @@ export default function Directory({ projects, initialTextWidth, children }) {
   };
 
   const listRef = useRef(null);
-  const cards = () => [...(listRef.current?.querySelectorAll(".card") ?? [])];
+  const cards = (root = listRef.current) => [
+    ...(root?.querySelectorAll(".card") ?? []),
+  ];
 
   const onSearchKey = (e) => {
     if (e.key === "ArrowDown") {
@@ -210,17 +256,77 @@ export default function Directory({ projects, initialTextWidth, children }) {
   };
 
   // Arrow keys walk the cards in reading order; Up from the first one
-  // returns to the search field.
+  // returns to the search field (in the main list only).
   const onListKey = (e) => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    const list = cards();
+    const list = cards(e.currentTarget);
     const i = list.indexOf(document.activeElement);
     if (i === -1) return;
     e.preventDefault();
     const next = i + (e.key === "ArrowDown" ? 1 : -1);
-    if (next < 0) searchRef.current?.focus();
-    else list[Math.min(next, list.length - 1)].focus();
+    if (next >= 0) list[Math.min(next, list.length - 1)].focus();
+    else if (e.currentTarget === listRef.current) searchRef.current?.focus();
   };
+
+  const logo = (project) =>
+    project.logo && !brokenLogos.has(project.url) ? (
+      <img
+        src={project.logo}
+        alt=""
+        onError={() => setBrokenLogos((s) => new Set(s).add(project.url))}
+      />
+    ) : (
+      project.initials
+    );
+
+  const linkCard = (project, target) => (
+    <a
+      className="card"
+      href={project.url}
+      data-launching={launching === project.url || undefined}
+      data-target={target || undefined}
+      onClick={(e) => launch(e, project.url)}
+    >
+      <span className="tile-wrap">
+        <span className="halo" aria-hidden="true" />
+        <span className="tile">{logo(project)}</span>
+      </span>
+      <span className="text">
+        <span className="name">{project.name}</span>
+        {project.desc && <span className="desc">{project.desc}</span>}
+        <span className="host mono">{project.host}</span>
+      </span>
+      <ArrowIcon />
+    </a>
+  );
+
+  const folderCard = (folder) => (
+    <button
+      type="button"
+      className="card folder"
+      aria-haspopup="dialog"
+      onClick={() => setOpenId(folder.id)}
+    >
+      <span className="tile-wrap">
+        <span className="halo" aria-hidden="true" />
+        <span className="tile folder-tile" aria-hidden="true">
+          {folder.children.slice(0, 4).map((c) => (
+            <span className="mini" key={c.url}>
+              {logo(c)}
+            </span>
+          ))}
+        </span>
+      </span>
+      <span className="text">
+        <span className="name">{folder.name}</span>
+        {folder.desc && <span className="desc">{folder.desc}</span>}
+        <span className="host mono">
+          Dossier · {folder.children.length} projets
+        </span>
+      </span>
+      <ChevronIcon />
+    </button>
+  );
 
   return (
     <main className="home">
@@ -249,7 +355,7 @@ export default function Directory({ projects, initialTextWidth, children }) {
           {searching ? (
             <>
               <span className="search-count mono" aria-hidden="true">
-                {shown.length}/{projects.length}
+                {shown.length}/{leaves.length}
               </span>
               {shown.length > 0 && (
                 <kbd className="search-enter mono" aria-hidden="true">
@@ -277,7 +383,7 @@ export default function Directory({ projects, initialTextWidth, children }) {
         {searching
           ? shown.length === 0
             ? "Aucun projet trouvé."
-            : `${shown.length} ${shown.length > 1 ? "projets" : "projet"} sur ${projects.length}. Entrée ouvre ${shown[0].name}.`
+            : `${shown.length} ${shown.length > 1 ? "projets" : "projet"} sur ${leaves.length}. Entrée ouvre ${shown[0].name}.`
           : ""}
       </p>
 
@@ -293,37 +399,10 @@ export default function Directory({ projects, initialTextWidth, children }) {
           style={{ "--text-width": `${textWidth ?? initialTextWidth}px` }}
         >
           {shown.map((project, i) => (
-            <li key={project.url}>
-              <a
-                className="card"
-                href={project.url}
-                data-launching={launching === project.url || undefined}
-                data-target={(searching && i === 0) || undefined}
-                onClick={(e) => launch(e, project.url)}
-              >
-                <span className="tile-wrap">
-                  <span className="halo" aria-hidden="true" />
-                  <span className="tile">
-                    {project.logo && !brokenLogos.has(project.url) ? (
-                      <img
-                        src={project.logo}
-                        alt=""
-                        onError={() =>
-                          setBrokenLogos((s) => new Set(s).add(project.url))
-                        }
-                      />
-                    ) : (
-                      project.initials
-                    )}
-                  </span>
-                </span>
-                <span className="text">
-                  <span className="name">{project.name}</span>
-                  {project.desc && <span className="desc">{project.desc}</span>}
-                  <span className="host mono">{project.host}</span>
-                </span>
-                <ArrowIcon />
-              </a>
+            <li key={project.id ?? project.url}>
+              {project.folder
+                ? folderCard(project)
+                : linkCard(project, searching && i === 0)}
             </li>
           ))}
         </ul>
@@ -344,13 +423,49 @@ export default function Directory({ projects, initialTextWidth, children }) {
       )}
 
       <div className="card measure" ref={measureRef} aria-hidden="true">
-        {projects.map((project) => (
-          <span className="text" key={project.url}>
+        {[...projects, ...leaves].map((project, i) => (
+          <span className="text" key={i}>
             <span className="name">{project.name}</span>
             {project.desc && <span className="desc">{project.desc}</span>}
           </span>
         ))}
       </div>
+
+      <dialog
+        ref={dialogRef}
+        className="folder-dialog"
+        aria-labelledby="folder-title"
+        onClose={() => setOpenId(null)}
+        onClick={(e) => e.target === e.currentTarget && closeFolder()}
+      >
+        {openFolder && (
+          <div className="folder-panel">
+            <div className="folder-head">
+              <h2 id="folder-title">{openFolder.name}</h2>
+              <span className="mono">
+                {openFolder.children.length} projets
+              </span>
+              <button
+                type="button"
+                className="folder-close"
+                onClick={closeFolder}
+                aria-label="Fermer le dossier"
+              >
+                <ClearIcon />
+              </button>
+            </div>
+            <ul
+              className="projects"
+              onKeyDown={onListKey}
+              style={{ "--text-width": `${textWidth ?? initialTextWidth}px` }}
+            >
+              {openFolder.children.map((child) => (
+                <li key={child.url}>{linkCard(child)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </dialog>
 
       <footer className="bottom">
         <span>Flemme de Host · fait avec juste assez de motivation</span>

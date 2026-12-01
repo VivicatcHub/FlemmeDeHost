@@ -43,14 +43,26 @@
   },
   {
     "name": "ViviDLE",
-    "url": "https://vivi-dle.vercel.app/naruto",
-    "logo": "/logos/vividle-naruto.png",
-    "desc": "Devinez le personnage du jour (Naruto)"
-  },
-  {
-    "name": "ViviDLE",
-    "url": "https://vivi-dle.vercel.app/onepiece",
-    "logo": "/logos/vividle-onepiece.png",
-    "desc": "Devinez le personnage du jour (One Piece)"
+    "desc": "Devinez le personnage du jour",
+    "children": [
+      {
+        "name": "Naruto",
+        "url": "https://vivi-dle.vercel.app/naruto",
+        "logo": "/logos/vividle-naruto.png",
+        "desc": "Devinez le personnage du jour (Naruto)"
+      },
+      {
+        "name": "One Piece",
+        "url": "https://vivi-dle.vercel.app/onepiece",
+        "logo": "/logos/vividle-onepiece.png",
+        "desc": "Devinez le personnage du jour (One Piece)"
+      },
+      {
+        "name": "Tower of God",
+        "url": "https://vivi-dle.vercel.app/towerofgod",
+        "logo": "/logos/vividle-towerofgod.png",
+        "desc": "Devinez le personnage du jour (Tower of God)"
+      }
+    ]
   }
 ]

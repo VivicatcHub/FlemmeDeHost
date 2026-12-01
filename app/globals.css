@@ -701,3 +701,132 @@ body:has(.theme-kitagawa) {
     transition: none;
   }
 }
+
+/* ---------- Folders ---------- */
+
+.card.folder {
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tile.folder-tile {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 4px;
+  padding: 6px;
+  font-size: 9px;
+}
+
+.folder-tile .mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--card);
+}
+
+.folder-tile .mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (hover: hover) {
+  .card.folder:hover .arrow {
+    transform: translateX(2px);
+  }
+}
+
+html:has(.folder-dialog[open]) {
+  overflow: hidden;
+}
+
+.folder-dialog {
+  width: min(760px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.5);
+  overflow: auto;
+}
+
+.folder-dialog[open] {
+  animation: folder-in 0.18s ease;
+}
+
+.folder-dialog::backdrop {
+  background: rgb(18 17 24 / 0.45);
+  backdrop-filter: blur(4px);
+}
+
+@keyframes folder-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+.folder-panel {
+  padding: clamp(16px, 4vw, 24px);
+}
+
+.folder-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.folder-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.folder-head .mono {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.folder-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.folder-close:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.folder-close:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-dialog[open] {
+    animation: none;
+  }
+}
