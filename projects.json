@@ -1,12 +1,12 @@
 [
   {
     "name": "MCU's Order",
-    "url": "https://mcus-order.vercel.app",
+    "url": "https://mcu.fdh.lol",
     "desc": "Ordre des films/séries du MCU"
   },
   {
     "name": "Otousan Project Reborn",
-    "url": "https://otousanprojectreborn.vercel.app",
+    "url": "https://otousan.fdh.lol",
     "desc": "Apprenez du vocabulaire (Refonte du projet Otousan)"
   },
   {
@@ -19,26 +19,26 @@
     "url": "https://idepitech.vercel.app",
     "desc": "IDE en ligne pour projets Epitech (coding-clubs)"
   },
-  { "name": "Portfolio Pro", "url": "https://guinet-valentin.vercel.app/pro" },
-  { "name": "Portfolio Code", "url": "https://guinet-valentin.vercel.app" },
+  { "name": "Portfolio Pro", "url": "https://portfolio.fdh.lol/pro" },
+  { "name": "Portfolio Code", "url": "https://portfolio.fdh.lol" },
   {
     "name": "Epitech Scrapping",
-    "url": "https://epitech-scrapping.vercel.app",
+    "url": "https://epitech-scrapping.fdh.lol",
     "desc": "Générateur de QR code pour Epitech"
   },
   {
     "name": "Tek3 Planning",
-    "url": "https://tek3-prevision.vercel.app/",
+    "url": "https://tek3.fdh.lol",
     "desc": "Roadblocks et Stratégie crédit Tek3"
   },
   {
     "name": "To Do Charts",
-    "url": "https://to-do-charts.vercel.app/",
+    "url": "https://todo.fdh.lol",
     "desc": "Gardez un œil sur vos tâches quotidiennes"
   },
   {
     "name": "HOD Ads",
-    "url": "https://hod-ads.vercel.app/",
+    "url": "https://hod-ads.fdh.lol",
     "desc": "Créons des affiches pour Heaven of Dice"
   },
   {
@@ -47,19 +47,19 @@
     "children": [
       {
         "name": "Naruto",
-        "url": "https://vivi-dle.vercel.app/naruto",
+        "url": "https://vividle.fdh.lol/naruto",
         "logo": "/logos/vividle-naruto.png",
         "desc": "Devinez le personnage du jour (Naruto)"
       },
       {
         "name": "One Piece",
-        "url": "https://vivi-dle.vercel.app/onepiece",
+        "url": "https://vividle.fdh.lol/onepiece",
         "logo": "/logos/vividle-onepiece.png",
         "desc": "Devinez le personnage du jour (One Piece)"
       },
       {
         "name": "Tower of God",
-        "url": "https://vivi-dle.vercel.app/towerofgod",
+        "url": "https://vividle.fdh.lol/towerofgod",
         "logo": "/logos/vividle-towerofgod.png",
         "desc": "Devinez le personnage du jour (Tower of God)"
       }
