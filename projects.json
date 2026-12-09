@@ -62,6 +62,24 @@
         "url": "https://vividle.fdh.lol/towerofgod",
         "logo": "/logos/vividle-towerofgod.png",
         "desc": "Devinez le personnage du jour (Tower of God)"
+      },
+      {
+        "name": "Demon Slayer",
+        "url": "https://vividle.fdh.lol/demonslayer",
+        "logo": "/logos/vividle-demonslayer.png",
+        "desc": "Devinez le personnage du jour (Demon Slayer)"
+      },
+      {
+        "name": "Pokémon",
+        "url": "https://vividle.fdh.lol/pokemon",
+        "logo": "/logos/vividle-pokemon.png",
+        "desc": "Devinez le personnage du jour (Pokémon)"
+      },
+      {
+        "name": "Genshin Impact",
+        "url": "https://vividle.fdh.lol/genshin",
+        "logo": "/logos/vividle-genshin.png",
+        "desc": "Devinez le personnage du jour (Genshin Impact)"
       }
     ]
   }
